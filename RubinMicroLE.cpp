@@ -85,9 +85,9 @@ const double vearth=omegae;                //radian per day
 const float  sig[2] ={+1.0, -1.0};  
 const float  sig2[2]={+0.5, +1.0};  
 
-const int    GG=int(101); 
+const int    GG=int(121); 
 const double tE_min=1.0;///days 
-const double tE_max=1826;//days  
+const double tE_max=2500.0;///1826;//days  
 
 const double Ml_min=16.0*Mjupiter/Msun;///based on the Func_lens 
 const double Ml_max=98.0;//in sun mass  
@@ -133,7 +133,7 @@ struct source{
    double SV_n1, LV_n1, VSun_n1;
    double SV_n2, LV_n2, VSun_n2;
    double pos1b, pos2b, pos1c, pos2c, def1a,  def2a,  def1c,  def2c;  
-   double errM, errA, FWHM;  
+   double errM, errA, errMag, FWHM;  
    double ut, ut0, Astar, xi, ux, uy; 
    double fb[2], mbs[2];
 };
@@ -174,10 +174,11 @@ struct CMD{
    double logT_b[N2], mass_b[N2], Mk_b[N2],typ_b[N2], radi_b[N2]; int cl_b[N2],age_b[N2];/// bulge
    double logT_t[N3], mass_t[N3], Mk_t[N3],typ_t[N3], radi_t[N3]; int cl_t[N3],age_t[N3];///thick disk
    double logT_h[N4], mass_h[N4], Mk_h[N4],typ_h[N4], radi_h[N4]; int cl_h[N4],age_h[N4];/// halo
-   double **Mab_d = new double*[N1];
-   double **Mab_b = new double*[N2];
-   double **Mab_t = new double*[N3];
-   double **Mab_h = new double*[N4];
+   double Mab_d[M][N1], Mab_b[M][N2], Mab_t[M][N3], Mab_h[M][N4]; 
+   //double **Mab_d = new double*[N1];
+   //double **Mab_b = new double*[N2];
+   //double **Mab_t = new double*[N3];
+  // double **Mab_h = new double*[N4];
 };
 
 struct lsst{
@@ -193,7 +194,7 @@ struct covarian{
    double Era[Nx], Erb[Ny], sigmul1, sigmul2,f1, f2;   
    double magw, derm1[2], derm2[2], dera1[2], derb1[2], dera2[2], derb2[2]; 
    double derm1f, derm2f, dera1f, derb1f, dera2f, derb2f, diff; 
-   double Delta1[Nx], Delta2[Ny], bb[2];
+   double Delta1[Nx], Delta2[Ny], bb[2], ee[2];
    double resu[nq]; 
    double inputA[Nx][Nx];  
    double inverA[Nx][Nx]; 
@@ -302,10 +303,10 @@ int main(){
 
    
    
-   for(int i=0; i<N1; i++){cm.Mab_d[i] = new double[M];}
-   for(int i=0; i<N2; i++){cm.Mab_b[i] = new double[M];}
-   for(int i=0; i<N3; i++){cm.Mab_t[i] = new double[M];}
-   for(int i=0; i<N4; i++){cm.Mab_h[i] = new double[M];}
+   //for(int i=0; i<N1; i++){cm.Mab_d[i] = new double[M];}
+   //for(int i=0; i<N2; i++){cm.Mab_b[i] = new double[M];}
+   //for(int i=0; i<N3; i++){cm.Mab_t[i] = new double[M];}
+  // for(int i=0; i<N4; i++){cm.Mab_h[i] = new double[M];}
   
   
    FILE* fil0;   FILE* fil1;    FILE* fil2;  FILE* fil2b;  FILE *fpd;    FILE* fildd; 
@@ -323,6 +324,7 @@ int main(){
    char opsim[40];
    char filnam1[40];
    char filnam2[40];
+   char filenamw[40]; 
   
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
   
@@ -372,7 +374,7 @@ int main(){
   
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH  
   
-   int    save=2000, flagm=0, gg, ss, qq, ww, vv, zz, pp, counter;    
+   int    save=5000, flagm=0, gg, ss, qq, ww, vv, zz, pp, counter;    
    int    icon=0, nlens=0, hh=0;  
    int    gi, FFG, ndw=0, ndd=0;
    int    flag_det=0, nml=0;
@@ -401,9 +403,9 @@ int main(){
    double longi, lati, lonn,  Efi; 
    double sig, delt, Lon, Lat; 
    double timeobs, ntot, gtot, nsto, ndto; 
-   int nlongi=0, nlongis=0, nlongid=0;
+   int    nlongi=0, nlongis=0, nlongid=0;
    double shib, effi;  
-
+   int    flagfil=0; 
 
    
    
@@ -425,22 +427,27 @@ int main(){
    
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH  
    
-   fil=fopen("./files/EftERubinC.txt","r");
-   if(!fil){cout<<"cannot read EftERubinC.txt: "<<endl;  int rre;   cin>>rre;}
+   //fil=fopen("./files/EftERubinC.txt","r");
+   fil=fopen("./files/EffiLSST3F.txt","r");//made on 1_decembe_2026
+   if(!fil){cout<<"cannot read EffiLSST3F.txt: "<<endl;  int rre;   cin>>rre;}
    else{
    for(int i=0; i<=GG; ++i){ 
-   fscanf(fil,"%lf %lf\n",&l.tEs[i],&l.EFTE[i]);}
+   fscanf(fil,"%lf  %lf\n",&l.tEs[i], &l.EFTE[i]);}
    fclose(fil);
-   cout<<"File EftERubinC.txt is read "<<endl;  int yye; cin>>yye;}
+   cout<<"File EffiLSST3F.txt is read "<<endl;  int yye; cin>>yye;}
    
    
    
   
    int IMnum=5;  
-   int FlagF=1;  
+   int FlagF=5;  
    
-   fil=fopen("./files/MONTGB/files/EfB5.dat","r");
-   if(!fil){cout<<"cannot read EfB5.dat: "<<endl; }
+
+   
+   sprintf(filenamw,"./files/MONTGB/files/%c%c%c%d.dat",'E','f','B',int(IMnum));
+   fil=fopen(filenamw,"r"); 
+   //fil=fopen("./files/MONTGB/files/EfB2.dat","r");
+   if(!fil){cout<<"cannot read EfB?.dat: "<<IMnum<<endl; }
    else{
    for(int i=0; i<=GG; ++i){
    fscanf(fil,"%lf %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf %lf %lf %lf %lf %lf %lf\n",
@@ -448,12 +455,12 @@ int main(){
    &l.Ndfb[i],&l.Nsfb[i], &l.Ndmu[i],&l.Nsmu[i], &l.Nhalo[1],&l.Nhalo[0], &l.Ndisk[1],&l.Ndisk[0],
    &l.ndte[0][i],&l.nste[0][i],&l.ndte[1][i],&l.nste[1][i],&l.ndte[2][i],&l.nste[2][i]);}//24
    fclose(fil); 
-   cout<<"File EfB5.dat is read "<<endl;  int yye; cin>>yye;}
+   cout<<"File EfB?.dat is read   "<<IMnum<<endl;  int yye; cin>>yye;}
    
    
    
    if(FlagF==1){
-   fil1=fopen("./files/MONTGB/files/MONTsave.dat","a+");//2000 example saved events
+   fil1=fopen("./files/MONTGB/files/lc/MONTsave.dat","w");//2000 example saved events
    fclose(fil1);}
    
    sprintf(fnEff,"./files/MONTGB/files/%c%c%c%d.dat",'E','f','A',int(IMnum));//efficiency A
@@ -494,7 +501,7 @@ int main(){
 ///                        Monte Carlo Simulation                                                                          ///
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
  
-   for(int nl1=450; nl1<550;  nl1++){///801
+   for(int nl1=542; nl1<800;  nl1++){///801
    
  
    filg2=fopen(testfil2,"w");
@@ -560,6 +567,8 @@ int main(){
    else if(delt<0.75) Lon=(floor(fabs(lonn))+0.50)*sig;
    else               Lon=(floor(fabs(lonn))+0.75)*sig;
 
+
+
    if(s.lat<0.0) sig=-1.0;
    else sig=1.0;
    delt=fabs(s.lat)-floor(fabs(s.lat));
@@ -570,6 +579,8 @@ int main(){
    else                Lat=(floor(fabs(s.lat))+0.75)*sig;
    if(Lon>100.00 or Lon<-100.00 or fabs(Lat)>20.0){
    cout<<"BIG error (stopped program) Lon: "<<Lon<<"\t Lat: "<<Lat<<endl;       int uue;  cin>>uue;}
+
+
 
    sprintf(opsim,"./files/OPSIM/%c%c%c%.2lf%c%.2lf.txt",'o','p','m',Lon,'_',Lat);
    fpd=fopen(opsim,"r");
@@ -657,7 +668,7 @@ do{
 
 
 
-   s.errM=0.0;     s.errA=0.0;   vsave=0.0;  npeak=0.0;
+   s.errM=0.0;     s.errA=0.0;   vsave=0.0;  npeak=0.0;  s.errMag=0.0;
    chi1=0.0;       chi2=0.0;     chi3=0.0;   ndw=0;
    chi1a=0.0;      chi2a=0.0;    chi3a=0.0;  Mi2=0.0; 
    gi=0;           sepa=0.0;     Mi1=0.0;    FFG=0;
@@ -671,18 +682,21 @@ do{
    for(int i=0;  i<nq;  ++i)      co.resu[i]=-1.0;   
    timeobs=double(fabs(ls.tim[ndd-1]-ls.tim[0])); 
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-   if((fdetP>=2 or fdetB>=2) and ndd>=2){///Visible source stars
+   if((fdetP>=3 or fdetB>=3) and ndd>=3){///Visible source stars
    s.nsdet[s.nums]+=1.0;
    flagf=1; 
    icon+=flagf;  
    nlongid+=1;
-   flagm=0; 
-   if(RandR(0.0,100.0)<1.0 and save<2000 and FlagF>0 and ndd>=10){
+   flagm=0; flagfil=-1;
+   if(RandR(0.0,100.0)<5.0 and save<3000 and FlagF==1 and ndd>=10){
    save+=1;  
-   sprintf(filnam1,"./files/MONTGB/files/1/%c%c%c%c%d.dat",'m','a','g','C', int(save));
-   sprintf(filnam2,"./files/MONTGB/files/1/%c%c%c%c%d.dat",'d','a','t','C', int(save));
+   flagfil=-1;
+   if(save%1==0){
+   flagfil=1;
+   sprintf(filnam1,"./files/MONTGB/files/lc/%c%c%c%c%d.dat",'m','a','g','C', int(save));
+   sprintf(filnam2,"./files/MONTGB/files/lc/%c%c%c%c%d.dat",'d','a','t','C', int(save));
    fil4=fopen(filnam1,"w");    
-   fil5=fopen(filnam2,"w");
+   fil5=fopen(filnam2,"w");}
    flagm=1;}    
     
     
@@ -699,7 +713,7 @@ do{
    def1p  =s.def1c;//pervious 
    def2p  =s.def2c;
    
-   if(flagm>0){
+   if(flagm>0 and flagfil==1){
    fprintf(fil4,"%.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf\n",
    tim,s.def1c,s.def2c,As0,As1,s.pos1b,s.pos2b,s.pos1c,s.pos2c,s.def1a,s.def2a,l.pos1,l.pos2);}
    for(int i=0; i<int(M+1); ++i){
@@ -752,12 +766,12 @@ do{
    sepa+=double(sqrt(s.ut*s.ut+4.0)*l.tetE/errs2);}
    
    flag2=0.0;
-   if(fabs(magnio-s.magb[fi])>fabs(3.0*errg))   flag2=1.0;
+   if(fabs(magnio-s.magb[fi])>fabs(5.0*errg))   flag2=1.0;
    if(ndw>2 and float(flag0+flag1+flag2)>2.0)   flag_det=1;
    flag0=flag1;
    flag1=flag2;
    
-   if(flagm>0){
+   if(flagm>0 and flagfil==1){
    fprintf(fil5,"%.4lf %.6lf %.6lf %.4lf %.4lf %.4lf %.4lf %.6lf %d\n",tim,As1+RandN(deltaA,3.0),deltaA,s.pos1c+RandN(errs,3.0),
    s.pos2c+RandN(errs,3.0),s.def1c+RandN(errs,3.0),s.def2c+RandN(errs,3.0),errs,fi);}
    
@@ -767,6 +781,7 @@ do{
    cout<<"ndd:  "<<ndd<<"\t gi:  "<<gi<<"\t ndw:  "<<ndw<<endl;  int yys; cin>>yys;}
    
    s.errM+=deltaA; 
+   s.errMag+=errg; 
    s.errA+=errs; 
    vsave+=sqrt(vs1*vs1+vs2*vs2); 
    ndw+=1;
@@ -777,8 +792,8 @@ do{
    else{
    if(gi>0 and gi<ndd) cade=float(ls.tim[gi]-ls.tim[gi-1]);///days
    else                cade=minc; 
-   if(flagm>0)         dt=double(cade*0.1); 
-   else                dt=double(cade);}}
+   if(flagm>0 and flagfil==1)         dt=double(cade*0.1); 
+   else                               dt=double(cade);}}
    
 
    Mi1   =double(Mi1/(npeak+eps));
@@ -786,13 +801,14 @@ do{
    sepa  =double(sepa/(npeak+eps));
    vsave =double( vsave/(ndw+eps));
    s.errM=double(s.errM/(ndw+eps)); 
+   s.errMag=double(s.errMag/(ndw+eps)); 
    s.errA=double(s.errA/(ndw+eps)); 
    dchiL =fabs(chi3- chi1);//lensing+parallax_effect
    dchiP =fabs(chi2- chi1);//parallax_effect 
    dchiA =fabs(chi2a-chi1a);//deflection_effect
    
    
-   if(s.FWHM<=timeobs and  dchiL>=float(400.0) and flag_det>0 and ndd>=10){//lensing
+   if(s.FWHM<timeobs and  dchiL>float(700.0) and flag_det>0 and ndd>=10){//lensing
    FFG=1;//Lensing
    nlens+=1;
    
@@ -855,7 +871,7 @@ do{
    
    
    if(flagm>0){
-   fil1=fopen("./files/MONTGB/files/MONTsave.dat","a+");
+   fil1=fopen("./files/MONTGB/files/lc/MONTsave.dat","a+");
    fprintf(fil1,
    "%d %d %d  %d  %.5lf   %.5lf   %.5lf  %.5lf  "//7
    "%d   %.5lf   %.4lf   %.4lf  %d  %.5lf   %.5lf   %.4lf  %.4lf   %d  %.4lf   %.1lf  " //19
@@ -864,7 +880,7 @@ do{
    "%.4lf  %.4lf  %.4lf  %.4lf   %.4lf  %.4lf   %.5lf  %.5lf  %.5lf  %.5lf   %.5lf  %.5lf  " //54
    "%.5lf  %.5lf  %.5lf  %.5lf   %.5lf  %.5lf   %.3lf  %.3lf  %.3lf  %.3lf   %.3lf  %.3lf  " //66
    "%d  %.3lf  %.7lf   %.7lf  %.7lf  %.7lf   %.7lf  %.6lf %d %d %d %d %d %d %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf %.4lf "
-   "%d  %.5lf  %.5lf  %.5lf  %.5lf  %.5lf  %.3lf  %.3lf  %.1lf %.5lf  %.5lf  %.5lf  %.5lf\n",
+   "%d  %.5lf  %.5lf  %.5lf  %.5lf  %.5lf  %.3lf  %.3lf  %.1lf %.5lf  %.5lf  %.5lf  %.5lf   %.6lf\n",
    save, FFG, nl1, nl2, s.lat, s.lon, s.right, s.decli,//7
    l.struc, l.Ml, l.Dl, l.vl, s.struc, s.mass,s.Ds, s.vs, s.logT, s.cl, s.Rstar, s.age,//19
    l.tE, l.RE/AU, l.t0, l.murel, l.Vt, l.u0, s.opt*1.0e6,  l.tetE, l.piE, s.ros, s.FWHM,//30
@@ -874,17 +890,23 @@ do{
    ndw,dchiL/(ndw+eps),s.Rostart[0],s.Nstart,l.deltao*180.0/M_PI,l.murel1,l.murel2, 
    s.xi*180.0/M_PI,detectF[0],detectF[1],detectF[2],detectF[3],
    detectF[4],detectF[5],co.resu[1],co.resu[2],co.resu[3],co.resu[5],co.resu[9],co.resu[10],co.resu[13],co.resu[14],co.resu[15],//89
-   l.catg, s.errM, s.errA, Mi1, Mi2, sepa, dchiP/(ndw+eps), dchiA/(ndw+eps), npeak, s.mus1, s.mus2, l.mul1, l.mul2);//98+4
+   l.catg, s.errM, s.errA, Mi1, Mi2, sepa, dchiP/(ndw+eps), dchiA/(ndw+eps), npeak, s.mus1, s.mus2, l.mul1, l.mul2, s.errMag);//98+4+1
    fclose(fil1);
+   if(flagfil==1){
    fclose(fil4);  
-   fclose(fil5);}}//if star is visible
+   fclose(fil5);}
+   
+   }}//if star is visible
    
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH   
    conn=-1;  
    if(ndd>=20 and nlens>=120 and nerr>35)     conn=1; //lensing may happen  
    if(ndd>=10 and ndd<20   and nlens>=45)     conn=1; //lensing may happen  
-   if(ndd<10 and ndd>=3    and icon>=120)     conn=1; //detectin may happen
-   if(ndd<3)                                  conn=1; //No lensing no detection
+   if(ndd<10 and ndd>=4    and icon>=120)     conn=1; //detectin may happen
+   if(ndd<4)                                  conn=1; //No lensing no detection
+   
+  
+   
 }while(conn<0); //end of loop icon
    
    
@@ -1697,6 +1719,9 @@ void FisherM(source & s, lens & l, astromet & as,  covarian & co, int ndw,  VBBi
    if(s.fb[0]<0.15)       {co.bb[0]=+0.07; co.bb[1]=+0.15;} 
    else if(s.fb[0]<0.85)  {co.bb[0]=-0.07; co.bb[1]=+0.07;}
    else                   {co.bb[0]=-0.07; co.bb[1]=-0.15;}
+   
+   
+   
    double sum=0.0 ;  
 
 ///HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
@@ -1706,7 +1731,9 @@ void FisherM(source & s, lens & l, astromet & as,  covarian & co, int ndw,  VBBi
    co.Delta1[1]= l.tE*0.254674;//tE [days]
    co.Delta1[3]= 0.2509463534656*l.piE;//piE 
    co.Delta1[4]= 3.0*M_PI/180.0; //for xi [radian]
-   co.Delta1[5]=fabs(s.ros*0.708745475); //for rho* 
+   //co.Delta1[5]=fabs(s.ros*0.708745475); //for rho* 
+   
+   co.ee[0]=+9.0*s.ros;   co.ee[1]=-0.9*s.ros;  
    
    for(int j=0; j<Nx; ++j){
    for(int k=0; k<Nx; ++k){
@@ -1726,7 +1753,7 @@ void FisherM(source & s, lens & l, astromet & as,  covarian & co, int ndw,  VBBi
    if(j==2){co.diff=double(co.bb[h]);               s.fb[tt]+=co.diff;}  
    if(j==3){co.diff=double(+co.Delta1[j]*sig2[h]);     l.piE+=co.diff;}//+
    if(j==4){co.diff=double(+co.Delta1[j]*sig[h] );      s.xi+=co.diff;}  
-   if(j==5){co.diff=double(+co.Delta1[j]*sig2[h]);     s.ros+=co.diff;}//+
+   if(j==5){co.diff=double(co.ee[h]);                  s.ros+=co.diff;}//+//+co.Delta1[j]*sig2[h]
   
   
    lightcurve(s,l,as, l.timn[i]);
@@ -1762,7 +1789,7 @@ void FisherM(source & s, lens & l, astromet & as,  covarian & co, int ndw,  VBBi
    if(k==2){co.diff=double(co.bb[h]);              s.fb[tt]+=co.diff;}  
    if(k==3){co.diff=double(+co.Delta1[k]*sig2[h]);    l.piE+=co.diff;}
    if(k==4){co.diff=double(+co.Delta1[k]*sig[h] );     s.xi+=co.diff;}   
-   if(k==5){co.diff=double(+co.Delta1[k]*sig2[h]);    s.ros+=co.diff;}//+
+   if(k==5){co.diff=double(co.ee[h]);                 s.ros+=co.diff;}//+  +co.Delta1[k]*sig2[h]
    
    
    lightcurve(s,l,as, l.timn[i]);
@@ -2176,14 +2203,14 @@ void func_source(source & s, CMD & cm, extinc & ex){
     
     
     for(int i=0; i<(M+1); ++i){
-    s.nsbl[i]=  fabs(s.Nstart*pow(FWHM[i]*0.5,2)*M_PI/(3600.0*3600.0));
-    s.nsbl[i]+= RandN(sqrt(s.nsbl[i]),2.0);
+    s.nsbl[i]= fabs(s.Nstart*pow(FWHM[i]*0.5,2)*M_PI/(3600.0*3600.0));
+    s.nsbl[i]+=RandN(sqrt(s.nsbl[i]),2.0);
     if(s.nsbl[i]<=1.0)   s.nsbl[i]=1.0;
     if(s.nsbl[i]>maxnb)  maxnb=s.nsbl[i];}
     
     
     for(int i=0; i<int(M+1); ++i){
-    s.Fluxb[i]=0.0; Ai[i]=0.0;  Mab[i]=0.0; Map[i]=0.0; 
+    s.Fluxb[i]=0.0;  Ai[i]=0.0;   Mab[i]=0.0;   Map[i]=0.0; 
     s.magb[i]=0.0; s.Ai[i]=0.0; s.Map[i]=0.0; s.Mab[i]=0.0;}
    
    
@@ -2192,11 +2219,13 @@ void func_source(source & s, CMD & cm, extinc & ex){
     
     
     do{
-    nums=int(RandR(5.0 , Num-2.0));
+    nums=int(RandR(5.0    , Num-2.0));
     rho=RandR(s.Romins[0] , s.Romaxs[0]); 
     Ds=double(nums*step);
     }while(rho>s.Rostari[nums][0] or Ds<0.0 or Ds>MaxD);///distance larger than 50.0
     //cout<<"k:  "<<k<<"\t Ds:  "<<Ds<<"\t nums:  "<<nums<<endl;
+    
+    
     
     struc=0; 
     rf=RandR(0.0, s.Rostar0[nums][0]); 
@@ -2260,7 +2289,10 @@ else if (rf<=(s.rho_disk[nums]+s.rho_bulge[nums]+s.rho_ThD[nums]+ s.rho_halo[num
     
     
     
-    
+    //for(int i=0; i<M; ++i){
+    //cout<<"struc:  "<<struc<<"\t num: "<<num<<"\t Mab:  "<<Mab[i]<<endl; }
+    //cout<<"Mab[M]:  "<<Mab[M]<<"\t mass:  "<<s.mass<<endl;
+    //int rre; cin>>rre;  
     
     double EBV=Interpol(Ds,ex)+eps;///extinction in Ks-band   ???
     //Akv=fabs(a0[M]+ b0[M]/Rv[struc] ) ;///Cardelli et al. 1989 A(k-band)/A(v-band)
@@ -2299,9 +2331,9 @@ else if (rf<=(s.rho_disk[nums]+s.rho_bulge[nums]+s.rho_ThD[nums]+ s.rho_halo[num
     //cout<<"mass:  "<<s.mass<<"\t age:  "<<s.age<<"\t type:  "<<s.typ<<endl;
    // cout<<"cl:  "<<s.cl<<"\t age:  "<<s.age<<"\t tef:  "<<s.logT<<endl;
     s.struc=struc;   
-    s.Ds=Ds;  
+    s.Ds  =Ds;  
     s.nums=nums;
-    s.Av=Av; 
+    s.Av  =Av; 
     for(int i=0; i<(M+1); ++i){
     s.Ai[i] = Ai[i];   
     s.Map[i]=Map[i];   
@@ -2494,12 +2526,14 @@ void read_cmd(CMD & cm ,  yfilter & yf)
     if(!fp2){cout<<"cannot read CMDTi.dat long: "<<endl; cin>>yye;}
     while(!feof(fp2)){
     
+    //0.840079 3.6970 7 -0.142 4.560 0.00148540 7.8680 6.4352 5.7589 5.5384 5.4459 6.8739 6.0450 5.5503 5.1060 3.4950 3.2692  3.0986 5 6.1
+    
     fscanf(fp2,"%lf %lf %d  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf  %lf %lf %lf %lf %d %lf\n",
     &cm.mass_d[j],&cm.logT_d[j],&cm.age_d[j],&logL,&gravity,&metal,
-    &cm.Mab_d[0][j],&cm.Mab_d[1][j],&cm.Mab_d[2][j],&cm.Mab_d[3][j],&cm.Mab_d[4][j],&B,&V,&R,&I,&J,&H,&cm.Mk_d[j],&cm.cl_d[j],&cm.typ_d[j]);
+    &cm.Mab_d[0][j],&cm.Mab_d[1][j],&cm.Mab_d[2][j],&cm.Mab_d[3][j],&cm.Mab_d[4][j],&B,&V,&R,&I,&J,&H,&cm.Mk_d[j],&cm.cl_d[j],&cm.typ_d[j]);//20
     
     gravity=pow(10.0,gravity)*0.01;//[m/s^2] 
-    cm.radi_d[j]= sqrt(GN*cm.mass_d[j]*Msun/gravity)/Rsun; ///in sun radius [ Rsun]
+    cm.radi_d[j]=sqrt(GN*cm.mass_d[j]*Msun/gravity)/Rsun; ///in sun radius [ Rsun]
     
 
     //cout<<"metal:   "<<metal<<"\t age:  "<<age<<"\t z_LSST:   "<<cm.Mab_d[4][j]<<endl;
@@ -3363,7 +3397,7 @@ void sortarray(lsst &ls){
     max=ls.Nfilt[q];  pos=q;}}
     ls.Nfilt2[i]=max;
     ls.argm[i]  =pos;
-    cout<<"Sorted_N_filters:  "<<ls.Nfilt2[i]<<"\t its_argument:  "<<ls.argm[i]<<endl;
+    //cout<<"Sorted_N_filters:  "<<ls.Nfilt2[i]<<"\t its_argument:  "<<ls.argm[i]<<endl;
     ls.Nfilt[pos]=0;}
     
  }
