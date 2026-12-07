@@ -52,11 +52,11 @@ ny=161
 ##############################################################################################################################
 #############################################################################################################################
 
-fil1=open("Table1.txt","w")
-fil2=open("Table2.txt","w")
-fil3=open("Table3.txt","w")
-fil4=open("Table4.txt","w")
-fil5=open("Table5.txt","w")
+fil1=open("./files/FinalFile/Table1.txt","w")
+fil2=open("./files/FinalFile/Table2.txt","w")
+fil3=open("./files/FinalFile/Table3.txt","w")
+fil4=open("./files/FinalFile/Table4.txt","w")
+fil5=open("./files/FinalFile/Table5.txt","w")
 fil1.close();   
 fil2.close();
 fil3.close();   
@@ -114,7 +114,7 @@ def plotMap(Map, pointx, pointy, i, minn, maxx , title):
     plt.ylabel(r"$b(\rm{deg})$",fontsize=20,labelpad=0.05)
     fig=plt.gcf()
     fig.tight_layout()
-    fig.savefig("./files/Hist/Map"+"{0:d}.jpg".format(i),dpi=200)     
+    fig.savefig("./files/result/Map"+"{0:d}.jpg".format(i),dpi=200)     
         
         
         
@@ -180,17 +180,21 @@ r"$\rm{color}_{m}$", r"$\rm{color}_{m}$", r"$flag_{\rm{color}}$" ]
 
 
 nb=int(129)
-f0=open("./files/3/MapA0.dat","r")
+f0=open("./files/FinalFile/MapA0.dat","r")
 nw=sum(1 for line in f0)
 fil=np.zeros((nx*ny , nb))
-fil[:nw,:]=np.loadtxt("./files/3/MapA0.dat")
+fil[:nw,:]=np.loadtxt("./files/FinalFile/MapA0.dat")
 
 
 nb2=int(68)
-f0=open("./files/3/MapB0.dat","r")
+f0=open("./files/FinalFile/MapB0.dat","r")
 nw=sum(1 for line in f0)
 gil=np.zeros((nx*ny , nb2))
-gil[:nw,:]=np.loadtxt("./files/3/MapB0.dat")
+gil[:nw,:]=np.loadtxt("./files/FinalFile/MapB0.dat")
+
+Netotb=0.0
+
+Nstot=0.0; 
 
 Netot=0.0; 
 fil[:,38:40]=fil[:,38:40]*yr # in the unit of mas per year 
@@ -215,32 +219,36 @@ for i in range(nw):
     l= -100.0+nl1*0.25
     b= -20.0 +nl2*0.25
     Netot+= Neven*ddeg*ddeg
+    Nstot+= nstart*ddeg*ddeg
+    if(abs(b)>=10.0):      Netotb+=Neven*ddeg*ddeg
     
     
     ############################################# >> Table2.txt ###################################
     tes=np.array([l,b, tE1,DtE1, piE1,DpiE1, tetE1,DtetE1, np.log10(ros1),np.log10(Dros1), Ml1,DMl1, Dl1,DDl1, Ds1,DDs1, 
     u01,Du01, murel1/yr,Dmurel1/yr, vl1,Dvl1])#22
-    fil2=open("Table2.txt","a+")
+    fil2=open("./files/FinalFile/Table2.txt","a+")
     np.savetxt(fil2, tes.reshape((-1,22)),fmt="$%.2f$&$%.2f$&$%.1f\pm%.1f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.1f\pm%.1f$&$%.1f\pm%.1f$&$%.1f\pm%.1f$&$%.1f\pm%.1f$&$%.1f\pm%.1f$"+r"\\")
     fil2.close()
     ############################################# >> Table3.txt ###################################
     tes=np.array([l,b,mag01,Dmag01,mag11,Dmag11,mag21,Dmag21,mag31,Dmag31,mag41,Dmag41,mag51,Dmag51,Ext1,DExt1,Extv1,DExtv1])#18
-    fil2=open("Table3.txt","a+")
+    fil2=open("./files/FinalFile/Table3.txt","a+")
     np.savetxt(fil2,tes.reshape((-1,18)),fmt="$%.2f$&$%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$&$%.2f\pm%.2f$"+r"\\")##18
     fil2.close()
     ############################################# >> Table4.txt ###################################
     tes=np.array([l,b,np.log10(opdP0)-6.0,np.log10(opdB0)-6.0,np.log10(Gamma7)-7.0,np.log10(Neven),lRostart,lNstart,np.log10(nstart), 
     EffiB, EffiP, EffiL,ndd])#13
-    fil2=open("Table4.txt","a+")
+    fil2=open("./files/FinalFile/Table4.txt","a+")
     np.savetxt(fil2,tes.reshape((-1,13)),fmt="$%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.3f$&$%.2f$&$%.3f$&$%.3f$&$%.3f$&$%.2f$&$%.2f$&$%.2f$&$%d$"+r"\\")
     fil2.close()
     ############################################# >> Table5.txt ###################################
     tes=np.array([l,b,fraBD1,fraMS1,fraBH1,fra0,fra1,fra2,fra3,fra4,fra5,fra6,fra7,fra8])#14
-    fil2=open("Table5.txt","a+")
+    fil2=open("./files/FinalFile/Table5.txt","a+")
     np.savetxt(fil2,tes.reshape((-1,14)),fmt="$%.2f$&$%.2f$&$%.2f:%.2f:%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.2f$&$%.2f$"+r"\\")
     fil2.close()
 
-print("\n*********>>>> Total number of events:  ", Netot, np.sum(fil[:nw,60])*area)     
+print("\n*********>>>> Total number of events:  ", Netot, np.sum(fil[:nw,60])*area)    
+print("\n*********>>>> Total number of events|b|>10:  ", Netotb)   
+print("\n*********>>>> Total number of stars_Rubin :  ", Nstot )         
 ###################################################################################################################
 ###################################################################################################################
 kil=np.zeros((nx*ny , nb));  k=0
@@ -332,7 +340,7 @@ for i in range(nx):
         k+=1
 
 #print(pointx, pointy)        
-fil2=open("point.txt","w")
+fil2=open("./files/FinalFile/point.txt","w")
 for i in range(npp): 
     np.savetxt(fil2,np.array([pointx[i],pointy[i]]).reshape((-1,2)),fmt="%d    %d")
 fil2.close()   
@@ -346,12 +354,12 @@ NEE2=np.zeros((ny,2));
 xax1=np.zeros((nx));
 xax2=np.zeros((ny));       
 for i in range(nx):              
-    OPT1[i,:]=np.mean(param[:,i,52]), np.std(param[:,i,52])
-    NEE1[i,:]=np.mean(param[:,i,60]), np.std(param[:,i,60])
+    OPT1[i,:]=np.mean(np.power(10.0,param[:,i,52])), np.std(np.power(10.0,param[:,i,52]))
+    NEE1[i,:]=np.mean(np.power(10.0,param[:,i,60])), np.std(np.power(10.0,param[:,i,60]))
     xax1[i]=-100.0+i*0.25
 for i in range(ny):     
-    OPT2[i,:]=np.mean(param[i,:,52]), np.std(param[i,:,52])
-    NEE2[i,:]=np.mean(param[i,:,60]), np.std(param[i,:,60])
+    OPT2[i,:]=np.mean(np.power(10.0,param[i,:,52])), np.std(np.power(10.0,param[i,:,52]))
+    NEE2[i,:]=np.mean(np.power(10.0,param[i,:,60])), np.std(np.power(10.0,param[i,:,60]))
     xax2[i]=-20.0+i*0.25
         
         
@@ -377,7 +385,8 @@ for i in range(2):
         #ax1.set_yticks(fontsize=18, rotation=0)
         #ax1.set_xticks(fontsize=18, rotation=0)
         #ax2.set_xticks(fontsize=18, rotation=0)
-        ax1.set_ylabel(r"$\overline{\tau_{\rm{p}}}\times10^{6}$",fontsize=20)
+        #plt.yscale('log')
+        ax1.set_ylabel(r"$\overline{\tau_{\rm{p}}\times10^{6}}$",fontsize=20)
     if(i==1):
         ax1.plot(xax1[:nz], NEE1[:nz,0], color="darkblue",lw=2.0)
         ax1.fill_between(xax1[:nz], NEE1[:nz,0]-NEE1[:nz,1], NEE1[:nz,0]+NEE1[:nz,1], color="blue", alpha=0.37)      
@@ -387,32 +396,34 @@ for i in range(2):
         ax2.fill_between(xax2, NEE2[:,0]-NEE2[:,1], NEE2[:,0]+NEE2[:,1], color="r", alpha=0.37)      
         ax2.set_xlabel(r"$\rm{Galactic}~\rm{Latitude}(\rm{deg})$", color='r', fontsize=20)
         ax2.tick_params(axis='x', labelcolor='r')
-        ax2.set_ylim(-20.0,120.0)
+        ax2.set_ylim(-200.0,900.0)
+        #plt.yscale('log')
         #ax1.set_yticks(fontsize=18, rotation=0)
         #ax1.set_xticks(fontsize=18, rotation=0)
         #ax2.set_xticks(fontsize=18, rotation=0)
-        ax1.set_ylabel(r"$\overline{dN_{\rm{e}}/d\Omega}(\rm{deg}^{-2})$",fontsize=20)
+        ax1.set_ylabel(r"$\overline{dN_{\rm{e}}/d\Omega(\rm{deg}^{-2})}$",fontsize=20)
     #plt.grid("True")
     #plt.grid(linestyle='dashed')
     fig= plt.gcf()
     fig.tight_layout()
-    fig.savefig("./files/Hist/NETAU{0:d}.jpg".format(i),dpi=200)   
+    fig.savefig("./files/result/NETAU{0:d}.jpg".format(i),dpi=200)   
     
-        
+#input("Enter a number")        
 ##############################################################################################################################
 ##############################################################################################################################        
 for i in range(nb):   
     minn=np.min(param[:,:,i])
     maxx=np.max(param[:,:,i])
-    if(i==2 or i==3): minn=1.7;  maxx=2.6
-    
-    if(i==102 or i==103): minn=22.9;  maxx=45.0-7## u-band
-    if(i==104 or i==105): minn=20.1;  maxx=40.5-5.5##g-band
-    if(i==106 or i==107): minn=19.9;  maxx=35.6-4.0##r-band
-    if(i==108 or i==109): minn=20.0;  maxx=30.5##i-band
-    if(i==110 or i==111): minn=21.3;  maxx=30.3##z-band 
-    if(i==112 or i==113): minn=18.8;  maxx=31.4##y-band
-   
+    if(i==2 or i==3): minn=1.6;  maxx=2.6
+    if(i==13):        minn=0.0;  maxx=0.5
+    if(i==29):        minn=0.0;  maxx=0.9
+    if(i==39):        minn=2.5;  maxx=4.1
+    if(i==102 or i==103): minn=19.0;  maxx=36.0## u-band  
+    if(i==104 or i==105): minn=18.0;  maxx=30.0##g-band   
+    if(i==106 or i==107): minn=17.0;  maxx=26.0##r-band
+    if(i==108 or i==109): minn=16.0;  maxx=23.0##i-band
+    if(i==110 or i==111): minn=17.0;  maxx=21.7##z-band 
+    if(i==112 or i==113): minn=17.3;  maxx=21.5##y-band
     plotMap(param[:,:,i],pointx, pointy, i, minn, maxx,  titl[i])
 print(">>>>>>>>>>>>>>>>>>>>Maps were plotted <<<<<<<<<<<<<<<<<<<<<<")   
 print("************************************************************")   
@@ -439,7 +450,7 @@ for i in range(nb):
     plt.grid(linestyle='dashed')
     fig= plt.gcf()
     fig.tight_layout()
-    fig.savefig("./files/Hist/extra/Histo{0:d}.jpg".format(i),dpi=200)    
+    fig.savefig("./files/result/Histo{0:d}.jpg".format(i),dpi=200)    
 print(">>>>>>>>>>>>>>Histograms were plotted <<<<<<<<<<<<<<<<<<<<<<")   
 print("************************************************************")   
 
@@ -456,12 +467,12 @@ print("************************************************************")
  
 parm=[r"$t_{\rm{E}}(\rm{days})$", r"$M_{\rm{l}}(M_{\odot})$", r"$\log_{10}[\pi_{\rm{rel}}(\rm{mas})]$", r"$u_{0}$", r"$m_{\rm{base}}(\rm{mag}), r-\rm{band}$", r"$f_{\rm{b}}$", r"$\mu_{\rm{rel}}(\rm{mas}/\rm{years})$", r"$t_{\rm{E}}(\rm{days})$"]##8
 
-gg=101
+gg=121
 efft=np.zeros((gg+1,24))
-efft=np.loadtxt("./files/3/EfB0.dat")
+efft=np.loadtxt("./files/FinalFile/EfB0.dat")
 param=np.zeros((10,gg,2))
 tE_min=1.0;
-tE_max=1826;
+tE_max=2500;
 Ml_min=16.0*Mjupiter/Msun;
 Ml_max=98.0;
 pi_min=np.log10(1.0/8.5-1.0/9.0); ##pi_rel
@@ -512,7 +523,7 @@ for i in range(8):
         plt.legend(loc='best',fancybox=True, shadow=False, prop={"size":16},framealpha=0.65)
     fig= plt.gcf()
     fig.tight_layout()
-    fig.savefig("./files/Hist/Effi{0:d}.jpg".format(i),dpi=200) 
+    fig.savefig("./files/result/Effi{0:d}.jpg".format(i),dpi=200) 
 
 
 
@@ -520,7 +531,7 @@ for i in range(8):
 
 
 ##############################################################################################################################
-#                        LpLMC.dat or LpSMC.dat    Parameters of detected lensing events 
+#                        Lpar0.dat   Parameters of detected lensing events 
 ##############################################################################################################################
 
 #nl1(0),nl2(1),ndd(2), Dl(3), Ml(4), mu_lens(5), u0(6), catgLens(7), Ds(8),mbaseG(9), mbaseR(10),mbaseI(11),mbaseZ(12), fbR(13),tE(14),piE(15), tetE(16), ros(17), murel(18), opt(19),ErtE(20),Erfb(21),ErpiE(22),ErtetE(23), ErMl(24),ErDl(25),ErMuL(26),ErRos(27) ##28
@@ -529,7 +540,7 @@ nam4=[r"$M_{\rm{l}}$",r"$D_{\rm{l}}$",r"$t_{\rm{E}}$",r"$u_{0}$", r"$m_{\rm{base
 r"$\mu_{\rm{rel}}$",r"$\delta_{t_{\rm{E}}}$",r"$\delta_{\pi_{\rm{E}}}$",r"$\delta_{\theta_{\rm{E}}}$",r"$\delta_{\rho_{\star}}$"]##11
 
 pd.options.display.precision = 3
-df= pd.read_csv("./files/3/Lpar0.dat",sep=" ",skipinitialspace=True,header=None,usecols=[4,3,14,6,10,2,18,20,22,23,27],names=nam4)
+df= pd.read_csv("./files/FinalFile/Lpar0.dat",sep=" ",skipinitialspace=True,header=None,usecols=[4,3,14,6,10,2,18,20,22,23,27],names=nam4)
 corrM = df.corr()
 fig, ax = plt.subplots(figsize=(10, 8))
 corrM.style.background_gradient(cmap='coolwarm').format(precision=3)
@@ -542,7 +553,7 @@ plt.yticks(rotation=0, horizontalalignment='right',fontweight='light', fontsize=
 plt.title(r"$\rm{Correlation}~\rm{Matrix}$", fontsize=17)
 pd.set_option('display.precision', 3)
 fig.tight_layout()
-plt.savefig("./files/Hist/Correlation.jpg",dpi=200)
+plt.savefig("./files/result/Correlation.jpg",dpi=200)
 print("**** Correlation matrix was calculated ******** ")
 
 
@@ -554,10 +565,10 @@ print("**** Correlation matrix was calculated ******** ")
 ##############################################################################################################################
 #nl1(0),nl2(1),ndd(2), Dl(3), Ml(4), mu_lens(5), u0(6), catgLens(7), Ds(8),mbaseG(9), mbaseR(10),mbaseI(11),mbaseZ(12), fbR(13),tE(14),piE(15), tetE(16), ros(17), murel(18), opt(19),ErtE(20),Erfb(21),ErpiE(22),ErtetE(23), ErMl(24),ErDl(25),ErMuL(26),ErRos(27) ##28
 
-f0=open("./files/3/Lpar0.dat","r")
+f0=open("./files/FinalFile/Lpar0.dat","r")
 ns=sum(1 for line in f0)
 par=np.zeros((ns,28))
-par=np.loadtxt("./files/3/Lpar0.dat")    
+par=np.loadtxt("./files/FinalFile/Lpar0.dat")    
 
 thre=np.array([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.50])##10
 frace=np.zeros((9,10))
@@ -571,7 +582,7 @@ for i in range(ns):
 for k in range(10): 
     for j in range(9):  
         frace[j,k]=float(frace[j,k]*100.0/ns)
-fil5=open("Table1.txt","w")             
+fil5=open("./files/FinalFile/Table1.txt","w")             
 for i in range(10):
     sav=np.array([thre[i]*100,frace[0,i],frace[1,i],frace[2,i],frace[3,i],frace[4,i],frace[5,i],frace[6,i],
     frace[7,i],frace[8,i]])        
@@ -637,7 +648,7 @@ for i in range(8):
     plt.legend(loc='best',fancybox=True, shadow=False,prop={"size":15}, framealpha=0.6)
     fig= plt.gcf()
     fig.tight_layout()
-    fig.savefig("./files/Hist/Population{0:d}.jpg".format(i),dpi=200)   
+    fig.savefig("./files/result/Population{0:d}.jpg".format(i),dpi=200)   
 print(">>>>>>>> population_plots were ploted <<<<<<<<<<<<<<<<<<<")
 
        
@@ -735,7 +746,7 @@ for j in range(12):#X-axis
     plt.legend(loc='best',fancybox=True, shadow=False,prop={"size":16}, framealpha=0.25)
     fig=plt.gcf()
     fig.tight_layout()
-    fig.savefig("./files/Hist/ErrorPH{0:d}.jpg".format(j),dpi=200)
+    fig.savefig("./files/result/ErrorPH{0:d}.jpg".format(j),dpi=200)
 ###################################################################################################
     
       
